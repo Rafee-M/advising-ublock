@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+# Saved advising pages hold personal details. Keep them out of the repo.
+Advising*.htm
+Advising*.html
+Advising_files/

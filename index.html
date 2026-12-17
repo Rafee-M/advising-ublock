@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advising uBlock: show only the courses you want</title>
+  <meta name="description" content="Turn your saved NSU advising page into a uBlock Origin filter that hides every course section you don't need. Runs entirely in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232346d8'/%3E%3Crect x='7' y='9' width='18' height='3' rx='1.5' fill='%23fff' opacity='.45'/%3E%3Crect x='5' y='14.5' width='22' height='5' rx='2' fill='%23ffe16b'/%3E%3Crect x='7' y='22' width='18' height='3' rx='1.5' fill='%23fff' opacity='.45'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#step-load">Skip to the tool</a>
+
+  <header class="hero">
+    <div class="hero-text">
+      <p class="brand">Advising uBlock</p>
+      <h1>See only the courses you're looking for.</h1>
+      <p class="lede">Drop in your saved advising page, pick your courses, and get a uBlock Origin filter that hides every other section on <span class="nowrap">advising.northsouth.edu</span>.</p>
+      <p class="privacy-note">Your file is read in this tab. Nothing is uploaded.</p>
+    </div>
+    <figure class="hero-demo" aria-hidden="true">
+      <div class="demo-list">
+        <div class="demo-row gone"><span>ACT201.1</span><span>0(40)</span></div>
+        <div class="demo-row gone"><span>BIO103.4</span><span>31(35)</span></div>
+        <div class="demo-row keep"><span>CSE115.3</span><span>22(35)</span></div>
+        <div class="demo-row gone"><span>ENG102.9</span><span>12(35)</span></div>
+        <div class="demo-row keep"><span>MAT120.6</span><span>28(35)</span></div>
+        <div class="demo-row gone"><span>PHY107.2</span><span>40(40)</span></div>
+        <div class="demo-row gone"><span>POL101.5</span><span>9(40)</span></div>
+      </div>
+      <figcaption>Thousands of rows, down to the few you need.</figcaption>
+    </figure>
+  </header>
+
+  <main>
+    <!-- Step 1 -->
+    <section class="step" id="step-load" aria-labelledby="load-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h2 id="load-title">Load your saved advising page</h2>
+      </div>
+
+      <details class="howto" id="howto" open>
+        <summary>How to save the page</summary>
+        <ol>
+          <li>Sign in to <span class="nowrap">advising.northsouth.edu</span> and open the advising page with the full course list.</li>
+          <li>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac).</li>
+          <li>Choose <strong>Webpage, Complete</strong> as the format. Skip <strong>Single File</strong>, which saves an <code>.mhtml</code> this tool can't read.</li>
+          <li>Drop the saved <code>.htm</code> or <code>.html</code> file below. The <code>_files</code> folder next to it isn't needed.</li>
+        </ol>
+      </details>
+
+      <label class="drop" id="drop" for="file-input">
+        <input type="file" id="file-input" accept=".htm,.html,text/html">
+        <span class="drop-main">Drop the saved page here, or <span class="link-like">choose a file</span></span>
+        <span class="drop-sub">Advising.htm, about 2 MB</span>
+      </label>
+
+      <div class="loaded" id="loaded" hidden>
+        <p id="loaded-summary"></p>
+        <button type="button" class="btn-quiet" id="reload-btn">Load another file</button>
+      </div>
+      <p class="msg msg-error" id="load-error" role="alert" hidden></p>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step is-locked" id="step-pick" aria-labelledby="pick-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h2 id="pick-title">Choose the courses to keep</h2>
+      </div>
+      <p class="step-hint" id="pick-locked-hint">Load your page first.</p>
+
+      <div class="pick-body" id="pick-body" hidden>
+        <p class="step-text">Everything you don't add here gets hidden. Untick a section to hide just that one.</p>
+        <div class="combo" id="combo">
+          <label for="search" class="visually-hidden">Search courses</label>
+          <input
+            type="text"
+            id="search"
+            class="search"
+            placeholder="Type a course code, title or faculty initials, like CSE115"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="suggestions">
+          <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching courses" hidden></ul>
+        </div>
+        <p class="search-help">Use ↑ and ↓ to move, Enter to add.</p>
+
+        <div class="picked" id="picked" aria-live="polite"></div>
+        <p class="empty" id="picked-empty">No courses yet. Start typing above.</p>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step is-locked" id="step-filter" aria-labelledby="filter-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h2 id="filter-title">Add the filter to uBlock Origin</h2>
+      </div>
+      <p class="step-hint" id="filter-locked-hint">Add at least one course to get your filter.</p>
+
+      <div class="filter-body" id="filter-body" hidden>
+        <p class="filter-summary" id="filter-summary"></p>
+
+        <fieldset class="format">
+          <legend>Filter style</legend>
+          <label><input type="radio" name="format" value="rows" checked> One rule per hidden section</label>
+          <label><input type="radio" name="format" value="compact"> One short rule that hides everything else</label>
+        </fieldset>
+
+        <label for="output" class="visually-hidden">Your filter list</label>
+        <textarea id="output" class="output" readonly spellcheck="false" rows="8"></textarea>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="copy-btn">Copy filters</button>
+          <button type="button" class="btn-secondary" id="download-btn">Download .txt</button>
+          <span class="toast" id="toast" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="ways">
+          <h3>Paste into My filters</h3>
+          <ol>
+            <li>Click the uBlock Origin icon, then the gear (Dashboard).</li>
+            <li>Open the <strong>My filters</strong> tab and paste at the end.</li>
+            <li>Click <strong>Apply changes</strong> and reload the advising page.</li>
+          </ol>
+          <p class="note">Prefer a file? Use <strong>Import and append</strong> in the same tab with the downloaded <code>.txt</code>.</p>
+
+          <details class="subscribe" id="subscribe">
+            <summary>Subscribe with one click instead</summary>
+            <p>uBlock can only subscribe to a list that lives at a web address. Upload the downloaded <code>.txt</code> somewhere public, such as a secret GitHub Gist, then paste its <strong>Raw</strong> link here.</p>
+            <label for="list-url" class="field-label">Raw link to your list</label>
+            <input type="url" id="list-url" class="text-input" placeholder="https://gist.githubusercontent.com/…/raw/advising-filter.txt" inputmode="url" spellcheck="false">
+            <p class="msg msg-error" id="list-url-error" hidden></p>
+            <a class="btn-primary" id="subscribe-link" href="#" hidden>Subscribe in uBlock Origin</a>
+            <p class="note" id="subscribe-host-note" hidden>uBlock only answers subscribe links on github.io pages, so this button works on the GitHub Pages copy of this site.</p>
+            <p class="note">uBlock updates subscribed lists every few days. When your choices change, update the Gist and it follows.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about">
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details>
+        <summary>Is my advising page uploaded anywhere?</summary>
+        <p>No. The file is read by JavaScript in this tab and never leaves your computer. The site has no server, no analytics and no tracking. Your name, ID and CGPA are on the saved page, but this tool doesn't read them.</p>
+      </details>
+      <details>
+        <summary>Why do I need to save the page first?</summary>
+        <p>The course list is only visible after you sign in, and this site can't sign in for you. Saving the page gives it the same list you see, including section numbers, times, seats and faculty initials.</p>
+      </details>
+      <details>
+        <summary>Does it work with other ad blockers?</summary>
+        <p>It's made for uBlock Origin. The rules use standard element hiding (<code>##</code>), which AdGuard and Brave's custom filters also support.</p>
+      </details>
+      <details>
+        <summary>Which filter style should I pick?</summary>
+        <p><strong>One rule per hidden section</strong> lists every section you don't want, like the examples people share. <strong>One short rule</strong> is a single line that hides every row except the ones you kept, so new sections added later also stay hidden.</p>
+      </details>
+      <details>
+        <summary>A course I picked isn't showing up on the advising page.</summary>
+        <p>Check that the section is ticked here, copy the filter again and replace the old lines in My filters. If the page changed since you saved it, save it again and rebuild the filter.</p>
+      </details>
+      <details>
+        <summary>How do I undo it?</summary>
+        <p>Open the uBlock Dashboard, go to <strong>My filters</strong>, delete the lines that start with <code>advising.northsouth.edu##</code> and click <strong>Apply changes</strong>. If you subscribed, untick or remove the list in <strong>Filter lists</strong>.</p>
+      </details>
+      <details>
+        <summary>Can I subscribe without hosting the list?</summary>
+        <p>No. uBlock's subscribe links only accept lists at an http or https address, and lists made in the browser don't have one. Copying into My filters does the same job without hosting anything.</p>
+      </details>
+      <details>
+        <summary>Will this break enrollment?</summary>
+        <p>It only hides rows from view. Nothing is removed from the page, and turning uBlock off for the site shows everything again.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <p>During advising the course list runs to thousands of rows, and finding your sections means scrolling past all of them. This tool turns your own saved copy of the page into a uBlock Origin filter, so the list shows only what you plan to take.</p>
+      <p>It's an independent student project, not made or endorsed by North South University. The code is open source under the GPL-3.0 license<span id="repo-link-wrap" hidden>, on <a id="repo-link" href="#">GitHub</a></span>.</p>
+    </section>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/parser.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+/*
+ * Advising uBlock
+ * Cool paper, navy ink, one strong blue for actions, and a highlighter
+ * yellow that marks what stays visible. Everything else stays quiet.
+ */
+
+:root {
+  --paper: #f5f7fa;
+  --surface: #ffffff;
+  --ink: #18213a;
+  --muted: #59637a;
+  --line: #dce1ea;
+  --accent: #2346d8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7ecfd;
+  --mark: #ffe16b;
+  --mark-ink: #2b2500;
+  --danger: #b42318;
+  --ok: #18794e;
+
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --step-1: 0.875rem;
+  --step0: 1rem;
+  --step1: 1.25rem;
+  --step2: 1.75rem;
+  --step3: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --measure: 44rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131a2a;
+    --surface: #1a2236;
+    --ink: #e7ebf4;
+    --muted: #a3adc2;
+    --line: #2d3750;
+    --accent: #7d95ff;
+    --accent-ink: #0d1430;
+    --accent-soft: #232f52;
+    --mark: #f2cf3d;
+    --mark-ink: #221d00;
+    --danger: #ff8a7a;
+    --ok: #5fd39b;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--step0);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+
+code,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+kbd {
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-s);
+  z-index: 10;
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+
+.hero h1 {
+  font-size: var(--step3);
+  font-weight: 800;
+  max-width: 14ch;
+  margin-bottom: 1rem;
+}
+
+.lede {
+  font-size: 1.125rem;
+  color: var(--muted);
+  max-width: 34rem;
+}
+
+.privacy-note {
+  font-size: var(--step-1);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* The demo: a slice of the advising list where rows fade out and the kept
+   ones get a highlighter stroke. This is the page's one moment of motion. */
+.hero-demo {
+  margin: 0;
+}
+
+.demo-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 0.5rem;
+  font-family: var(--mono);
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+}
+
+.demo-row.gone {
+  animation: fade-row 900ms ease-out 600ms forwards;
+}
+
+.demo-row.keep {
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: mark-row 700ms ease-out 1300ms forwards;
+  color: var(--ink);
+}
+
+.hero-demo figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--step-1);
+  color: var(--muted);
+}
+
+@keyframes fade-row {
+  to {
+    opacity: 0.22;
+  }
+}
+
+@keyframes mark-row {
+  to {
+    background-size: 100% 100%;
+    color: var(--mark-ink);
+    font-weight: 700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-row.gone {
+    animation: none;
+    opacity: 0.22;
+  }
+  .demo-row.keep {
+    animation: none;
+    background-size: 100% 100%;
+    color: var(--mark-ink);
+    font-weight: 700;
+  }
+}
+
+/* ---------- steps ---------- */
+
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+.step {
+  position: relative;
+  padding: 2rem 0 2rem 3.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.step-head {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 1rem;
+}
+
+.step-num {
+  position: absolute;
+  left: 0;
+  top: 1.95rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.step h2 {
+  font-size: var(--step1);
+  font-weight: 700;
+  padding-top: 0.2rem;
+}
+
+.step.is-locked .step-num {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.step.is-locked h2 {
+  color: var(--muted);
+}
+
+.step-hint,
+.step-text,
+.search-help,
+.empty,
+.note {
+  color: var(--muted);
+}
+
+.step-hint {
+  margin: 0;
+}
+
+.search-help {
+  font-size: var(--step-1);
+  margin: 0.4rem 0 1.25rem;
+}
+
+/* how-to */
+.howto {
+  margin-bottom: 1rem;
+}
+
+.howto summary,
+.subscribe summary,
+.about summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.howto ol,
+.ways ol {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.howto li,
+.ways li {
+  margin-bottom: 0.35rem;
+}
+
+/* drop zone */
+.drop {
+  display: block;
+  position: relative;
+  padding: 2rem 1.5rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms;
+}
+
+.drop:hover,
+.drop.is-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop-main {
+  display: block;
+  font-weight: 600;
+}
+
+.drop-sub {
+  display: block;
+  font-size: var(--step-1);
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.link-like {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.loaded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--radius-s);
+}
+
+.loaded p {
+  margin: 0;
+}
+
+.msg {
+  margin: 0.75rem 0 0;
+  font-size: var(--step-1);
+}
+
+.msg-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* buttons */
+.btn-primary,
+.btn-secondary,
+.btn-quiet,
+.btn-link {
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+  text-decoration: none;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  border: 2px solid var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+}
+
+.btn-secondary:hover {
+  background: var(--accent-soft);
+}
+
+.btn-quiet {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--step-1);
+}
+
+.btn-quiet:hover {
+  border-color: var(--accent);
+}
+
+.btn-remove:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: var(--step-1);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  margin: 0 0 0.6rem;
+}
+
+/* search */
+.combo {
+  position: relative;
+}
+
+.search,
+.text-input {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 0.8rem 1rem;
+}
+
+.search {
+  font-size: 1.0625rem;
+}
+
+.search:focus,
+.text-input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  box-shadow: 0 12px 28px -12px rgb(24 33 58 / 0.35);
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.suggestion {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.suggestion.is-active {
+  background: var(--accent-soft);
+}
+
+.sugg-main {
+  min-width: 0;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.sugg-code {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sugg-title {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sugg-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: var(--step-1);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.suggestion-empty {
+  padding: 0.55rem 0.7rem;
+  color: var(--muted);
+}
+
+/* status tags reuse the advising page's own legend colours, toned down */
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.tag-done {
+  color: var(--ok);
+}
+
+.tag-prereq {
+  color: #4560b8;
+}
+
+.tag-advised {
+  color: var(--mark-ink);
+  background: var(--mark);
+  border-color: var(--mark);
+}
+
+.tag-full {
+  color: var(--danger);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tag-prereq {
+    color: #9fb2ff;
+  }
+}
+
+/* picked courses */
+.picked {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.empty {
+  margin: 0;
+}
+
+.course {
+  border-left: 4px solid var(--mark);
+  padding: 0.25rem 0 0.25rem 1rem;
+}
+
+.course-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.course-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  align-items: baseline;
+}
+
+.course-title h3 {
+  font-size: var(--step1);
+}
+
+.course-name {
+  color: var(--muted);
+}
+
+.course-tools {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.course-count {
+  font-size: var(--step-1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.25rem;
+}
+
+.sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.section label {
+  display: grid;
+  grid-template-columns: auto 6.5rem 4.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.section input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
+.sec-num {
+  font-weight: 600;
+}
+
+/* faculty initials are the thing people scan for, so they get the mark */
+.sec-fac {
+  justify-self: start;
+  font-weight: 700;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  background: var(--mark);
+  color: var(--mark-ink);
+}
+
+.sec-time,
+.sec-seats {
+  color: var(--muted);
+  font-size: var(--step-1);
+}
+
+.sec-seats.is-full {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.section.is-off .sec-num,
+.section.is-off .sec-time,
+.section.is-off .sec-seats {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.section.is-off .sec-fac {
+  background: transparent;
+  color: var(--muted);
+}
+
+/* filter output */
+.filter-summary {
+  font-weight: 600;
+}
+
+.format {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+}
+
+.format legend {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+
+.format label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.format input {
+  accent-color: var(--accent);
+}
+
+.output {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: 0.75rem;
+  resize: vertical;
+  white-space: pre;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0.9rem 0 1.75rem;
+}
+
+.toast {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: var(--step-1);
+}
+
+.ways h3 {
+  font-size: var(--step0);
+}
+
+.note {
+  font-size: var(--step-1);
+}
+
+.subscribe {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
+.subscribe[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.subscribe .btn-primary {
+  margin: 0.9rem 0 0.5rem;
+}
+
+/* ---------- FAQ and about ---------- */
+
+.about {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.about > section {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 0;
+}
+
+.about > section:last-child {
+  padding-bottom: 3rem;
+}
+
+.about h2 {
+  font-size: var(--step1);
+  margin-bottom: 1rem;
+}
+
+.about details {
+  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 0;
+}
+
+.about details p {
+  margin: 0.6rem 0 0.1rem;
+  color: var(--muted);
+}
+
+.about > section p {
+  max-width: 40rem;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-top: 2.5rem;
+  }
+
+  .step {
+    padding-left: 0;
+  }
+
+  .step-num {
+    position: static;
+    margin-right: 0.75rem;
+    flex: none;
+  }
+
+  .step-head {
+    align-items: center;
+  }
+
+  .section label {
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      "box num fac"
+      "box time seats";
+    row-gap: 0.15rem;
+  }
+
+  .section input {
+    grid-area: box;
+  }
+
+  .sec-num {
+    grid-area: num;
+  }
+
+  .sec-fac {
+    grid-area: fac;
+  }
+
+  .sec-time {
+    grid-area: time;
+  }
+
+  .sec-seats {
+    grid-area: seats;
+    justify-self: end;
+  }
+
+  .sugg-title {
+    display: none;
+  }
+}

@@ -66,18 +66,6 @@ the repository has to be public.
 
 `.nojekyll` is included so GitHub serves the files as they are.
 
-## Moving the repository
-
-The repository is expected to move to `Rafee-M/advising-ublock`. Nothing needs
-to change for the move:
-
-- All asset paths are relative.
-- The About section's GitHub link reads the owner and repository name from the
-  `github.io` address the site is served from.
-- The only place an owner is written down is `assets/js/config.js`
-  (`fallbackRepo`), used when the site is opened somewhere other than
-  `github.io`, such as a local copy. It already points at `Rafee-M`.
-
 ## Development
 
 ```

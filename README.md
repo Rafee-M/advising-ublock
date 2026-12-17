@@ -1,4 +1,20 @@
+<div align="center">
+
 # Advising uBlock
+
+**See only the NSU course sections you plan to take.**
+
+[![Tests](https://github.com/UpperPanda1/advising-ublock/actions/workflows/test.yml/badge.svg)](https://github.com/UpperPanda1/advising-ublock/actions/workflows/test.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/UpperPanda1/advising-ublock)](https://github.com/UpperPanda1/advising-ublock/commits/main)
+[![Stars](https://img.shields.io/github/stars/UpperPanda1/advising-ublock?style=flat)](https://github.com/UpperPanda1/advising-ublock/stargazers)
+![Views](https://visitor-badge.laobi.icu/badge?page_id=UpperPanda1.advising-ublock)
+
+[**Open the site →**](https://upperpanda1.github.io/advising-ublock/)
+
+<img src="docs/screenshot.png" alt="Choosing courses on the Advising uBlock site, shown with sample data" width="800">
+
+</div>
 
 A small static website that turns a saved NSU advising page into a
 [uBlock Origin](https://github.com/gorhill/uBlock) filter list. The filter

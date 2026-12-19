@@ -6,4 +6,7 @@
  */
 window.ADVISING_UBLOCK_CONFIG = {
   fallbackRepo: 'Rafee-M/advising-ublock',
+  // Same page_id as the README badge, so the site and the badge share one count.
+  // Loaded once per visit on the real site only (see views.js).
+  visitorBadgeUrl: 'https://visitor-badge.laobi.icu/badge?page_id=Rafee-M.advising-ublock',
 };

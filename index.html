@@ -19,18 +19,29 @@
       <p class="lede">Drop in your saved advising page, pick your courses, and get a uBlock Origin filter that hides every other section on <span class="nowrap">advising.northsouth.edu</span>.</p>
       <p class="privacy-note">Your file is read in this tab. Nothing is uploaded.</p>
     </div>
-    <figure class="hero-demo" aria-hidden="true">
-      <div class="demo-list">
-        <div class="demo-row gone"><span>ACT201.1</span><span>0(40)</span></div>
-        <div class="demo-row gone"><span>BIO103.4</span><span>31(35)</span></div>
-        <div class="demo-row keep"><span>CSE115.3</span><span>22(35)</span></div>
-        <div class="demo-row gone"><span>ENG102.9</span><span>12(35)</span></div>
-        <div class="demo-row keep"><span>MAT120.6</span><span>28(35)</span></div>
-        <div class="demo-row gone"><span>PHY107.2</span><span>40(40)</span></div>
-        <div class="demo-row gone"><span>POL101.5</span><span>9(40)</span></div>
-      </div>
-      <figcaption>Thousands of rows, down to the few you need.</figcaption>
-    </figure>
+    <div class="hero-side">
+      <p class="views" id="views" hidden>
+        <svg class="eye" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <g class="eye-shape">
+            <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3.2" fill="currentColor"/>
+          </g>
+        </svg>
+        <span id="views-count"></span>
+      </p>
+      <figure class="hero-demo" aria-hidden="true">
+        <div class="demo-list">
+          <div class="demo-row gone"><span>ACT201.1</span><span>0(40)</span></div>
+          <div class="demo-row gone"><span>BIO103.4</span><span>31(35)</span></div>
+          <div class="demo-row keep"><span>CSE115.3</span><span>22(35)</span></div>
+          <div class="demo-row gone"><span>ENG102.9</span><span>12(35)</span></div>
+          <div class="demo-row keep"><span>MAT120.6</span><span>28(35)</span></div>
+          <div class="demo-row gone"><span>PHY107.2</span><span>40(40)</span></div>
+          <div class="demo-row gone"><span>POL101.5</span><span>9(40)</span></div>
+        </div>
+        <figcaption>Thousands of rows, down to the few you need.</figcaption>
+      </figure>
+    </div>
   </header>
 
   <main>
@@ -154,6 +165,7 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/site.js"></script>
+  <script src="assets/js/views.js"></script>
   <script src="assets/js/parser.js"></script>
   <script src="assets/js/app.js"></script>
 </body>

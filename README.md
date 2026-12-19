@@ -22,7 +22,7 @@ hides every course section you don't need on `advising.northsouth.edu`, so the
 course list shows only what you plan to take.
 
 Everything runs in the browser. The saved page is never uploaded, and the site
-has no server, analytics or tracking.
+has no server of its own and no analytics.
 
 ## Using it
 

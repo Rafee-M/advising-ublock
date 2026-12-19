@@ -241,6 +241,55 @@ kbd {
   }
 }
 
+/* View counter: an eye that blinks twice when the count arrives. */
+.views {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.5rem;
+  margin: 0 0 0.6rem;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.views.is-pending {
+  visibility: hidden;
+}
+
+.eye {
+  color: var(--accent);
+}
+
+.eye-shape {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.views.is-blinking .eye-shape {
+  animation: blink 900ms ease-in-out 200ms 2;
+}
+
+@keyframes blink {
+  0%,
+  30%,
+  70%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .views.is-blinking .eye-shape {
+    animation: none;
+  }
+}
+
 /* ---------- steps ---------- */
 
 main {

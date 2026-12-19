@@ -11,19 +11,23 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixtures', 'sample-advisin
 // Serve the site's own files as if it were on GitHub Pages.
 class LocalLoader extends ResourceLoader {
   fetch(url) {
-    const rel = new URL(url).pathname.replace(/^\/advising-ublock\//, '');
+    const rel = new URL(url).pathname.replace(/^\/(?:advising-ublock\/|other-repo\/)?/, '');
     const p = Promise.resolve(fs.readFileSync(path.join(root, rel)));
     p.abort = () => {};
     return p;
   }
 }
 
-async function openPage() {
+async function openPage(opts = {}) {
   const dom = await JSDOM.fromFile(path.join(root, 'index.html'), {
-    url: 'https://someone.github.io/advising-ublock/',
+    url: opts.url || 'https://someone.github.io/advising-ublock/',
     runScripts: 'dangerously',
     resources: new LocalLoader(),
     pretendToBeVisual: true,
+    // Never let a test reach the real counter: give the page a stand-in fetch.
+    beforeParse(window) {
+      if (opts.fetch) window.fetch = opts.fetch;
+    },
   });
   await new Promise((resolve) => dom.window.addEventListener('load', resolve));
   const w = dom.window;
@@ -154,4 +158,85 @@ test('FAQ page: questions, back link and footer repo link', async () => {
   assert.equal(doc.querySelector('a.back').getAttribute('href'), './');
   assert.equal(doc.getElementById('repo-link').href, 'https://github.com/someone/advising-ublock');
   assert.match(doc.querySelector('.site-footer').textContent, /independent student project/i);
+});
+
+// ---------- view counter ----------
+
+const LIVE = 'https://rafee-m.github.io/advising-ublock/';
+const BADGE = 'https://visitor-badge.laobi.icu/badge?page_id=Rafee-M.advising-ublock';
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const shieldsBadge = (n) =>
+  '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="20" role="img" aria-label="visitors: ' + n + '">' +
+  '<title>visitors: ' + n + '</title><g>' +
+  '<text x="30" y="15" fill-opacity=".3">visitors</text><text x="30" y="14">visitors</text>' +
+  '<text x="70" y="15" fill-opacity=".3">' + n + '</text><text x="70" y="14">' + n + '</text></g></svg>';
+
+function stubFetch(body, ok = true) {
+  const calls = [];
+  const fn = (url, init) => {
+    calls.push({ url, init });
+    return ok
+      ? Promise.resolve({ ok: true, text: () => Promise.resolve(body) })
+      : Promise.reject(new TypeError('blocked'));
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+test('view counter: requests the badge once and shows the parsed count', async () => {
+  const f = stubFetch(shieldsBadge(1234));
+  const w = await openPage({ url: LIVE, fetch: f });
+  await wait(50);
+  const box = w.document.getElementById('views');
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].url, BADGE);
+  assert.equal(f.calls[0].init.cache, 'no-store');
+  assert.equal(box.hidden, false);
+  assert.ok(!box.classList.contains('is-pending'));
+  assert.ok(box.classList.contains('is-blinking'));
+  assert.equal(w.document.getElementById('views-count').textContent, '1,234');
+  assert.equal(box.getAttribute('aria-label'), '1,234 page views');
+});
+
+test('view counter: reads the count from aria-label when the badge has no number text', async () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" aria-label="visitors: 57"><title>visitors: 57</title><path d="M0 0"/></svg>';
+  const w = await openPage({ url: LIVE, fetch: stubFetch(svg) });
+  await wait(50);
+  assert.equal(w.document.getElementById('views-count').textContent, '57');
+});
+
+test('view counter: stays hidden when the request fails or the badge has no number', async () => {
+  for (const f of [stubFetch('', false), stubFetch('<svg xmlns="http://www.w3.org/2000/svg"><text>oops</text></svg>')]) {
+    const w = await openPage({ url: LIVE, fetch: f });
+    await wait(50);
+    assert.equal(w.document.getElementById('views').hidden, true);
+    assert.equal(w.document.getElementById('views-count').textContent, '');
+  }
+});
+
+test('view counter: does nothing on forks, previews and local files', async () => {
+  for (const url of ['https://someone.github.io/advising-ublock/', 'https://rafee-m.github.io/other-repo/', 'http://localhost:8000/']) {
+    const f = stubFetch(shieldsBadge(1));
+    const w = await openPage({ url, fetch: f });
+    await wait(50);
+    assert.equal(f.calls.length, 0, url);
+    assert.equal(w.document.getElementById('views').hidden, true, url);
+  }
+});
+
+test('FAQ page does not count as a view', async () => {
+  const f = stubFetch(shieldsBadge(1));
+  const dom = await JSDOM.fromFile(path.join(root, 'faq.html'), {
+    url: LIVE + 'faq.html',
+    runScripts: 'dangerously',
+    resources: new LocalLoader(),
+    pretendToBeVisual: true,
+    beforeParse(window) {
+      window.fetch = f;
+    },
+  });
+  await new Promise((resolve) => dom.window.addEventListener('load', resolve));
+  await wait(50);
+  assert.equal(f.calls.length, 0);
 });

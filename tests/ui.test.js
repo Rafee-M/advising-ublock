@@ -142,7 +142,7 @@ test('main page links to the FAQ page and keeps only a short about line', async 
   const doc = w.document;
   assert.equal(doc.querySelector('a.faq-tab').getAttribute('href'), 'faq.html');
   assert.equal(doc.querySelectorAll('footer details').length, 0);
-  assert.match(doc.querySelector('.site-footer').textContent, /independent student project/i);
+  assert.match(doc.querySelector('.site-footer').textContent, /not affiliated with North South University/i);
 });
 
 test('FAQ page: questions, back link and footer repo link', async () => {
@@ -157,7 +157,7 @@ test('FAQ page: questions, back link and footer repo link', async () => {
   assert.equal(doc.querySelectorAll('.faq-list details').length, 8);
   assert.equal(doc.querySelector('a.back').getAttribute('href'), './');
   assert.equal(doc.getElementById('repo-link').href, 'https://github.com/someone/advising-ublock');
-  assert.match(doc.querySelector('.site-footer').textContent, /independent student project/i);
+  assert.match(doc.querySelector('.site-footer').textContent, /not affiliated with North South University/i);
 });
 
 // ---------- view counter ----------
@@ -239,4 +239,13 @@ test('FAQ page does not count as a view', async () => {
   await new Promise((resolve) => dom.window.addEventListener('load', resolve));
   await wait(50);
   assert.equal(f.calls.length, 0);
+});
+
+test('every page has unique element ids', () => {
+  for (const file of ['index.html', 'faq.html']) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
+    const ids = Array.from(dom.window.document.querySelectorAll('[id]'), (n) => n.id);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(dupes, [], file + ' repeats ids: ' + dupes.join(', '));
+  }
 });

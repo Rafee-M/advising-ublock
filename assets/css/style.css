@@ -263,6 +263,16 @@ kbd {
   color: var(--accent);
 }
 
+.views-badge {
+  display: block;
+  height: 20px;
+  width: auto;
+}
+
+#views-count:empty {
+  display: none;
+}
+
 .eye-shape {
   transform-box: fill-box;
   transform-origin: center;

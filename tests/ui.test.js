@@ -24,9 +24,29 @@ async function openPage(opts = {}) {
     runScripts: 'dangerously',
     resources: new LocalLoader(),
     pretendToBeVisual: true,
-    // Never let a test reach the real counter: give the page a stand-in fetch.
+    // Never let a test reach the real counter: give the page stand-ins.
     beforeParse(window) {
       if (opts.fetch) window.fetch = opts.fetch;
+      if (opts.proxyUrl) {
+        // config.js runs after this, so set the proxy address once the scripts have loaded.
+        window.document.addEventListener('DOMContentLoaded', () => {
+          window.ADVISING_UBLOCK_CONFIG.visitorCountUrl = opts.proxyUrl;
+        });
+      }
+      if (opts.img) {
+        // jsdom doesn't load images: record the address and fire load/error ourselves.
+        Object.defineProperty(window.HTMLImageElement.prototype, 'src', {
+          configurable: true,
+          get() {
+            return this.getAttribute('src');
+          },
+          set(value) {
+            this.setAttribute('src', value);
+            opts.img.requests.push(value);
+            setTimeout(() => this.dispatchEvent(new window.Event(opts.img.result)), 0);
+          },
+        });
+      }
     },
   });
   await new Promise((resolve) => dom.window.addEventListener('load', resolve));
@@ -164,6 +184,7 @@ test('FAQ page: questions, back link and footer repo link', async () => {
 
 const LIVE = 'https://rafee-m.github.io/advising-ublock/';
 const BADGE = 'https://visitor-badge.laobi.icu/badge?page_id=Rafee-M.advising-ublock';
+const PROXY = 'https://counter.example.workers.dev';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const shieldsBadge = (n) =>
@@ -184,14 +205,41 @@ function stubFetch(body, ok = true) {
   return fn;
 }
 
-test('view counter: requests the badge once and shows the parsed count', async () => {
+const fakeImages = (result) => ({ requests: [], result });
+
+test('view counter (default): shows the badge image, never fetches it', async () => {
+  const img = fakeImages('load');
+  const f = stubFetch('');
+  const w = await openPage({ url: LIVE, fetch: f, img });
+  await wait(50);
+  const box = w.document.getElementById('views');
+  const el = box.querySelector('img.views-badge');
+  assert.deepEqual(img.requests, [BADGE]);
+  assert.equal(f.calls.length, 0);
+  assert.equal(el.getAttribute('src'), BADGE);
+  assert.equal(box.hidden, false);
+  assert.ok(!box.classList.contains('is-pending'));
+  assert.ok(box.classList.contains('is-blinking'));
+});
+
+test('view counter (default): hides itself if the image fails to load', async () => {
+  const img = fakeImages('error');
+  const w = await openPage({ url: LIVE, img });
+  await wait(50);
+  assert.equal(img.requests.length, 1);
+  assert.equal(w.document.getElementById('views').hidden, true);
+});
+
+test('view counter (proxy): requests the proxy once and shows the parsed count', async () => {
   const f = stubFetch(shieldsBadge(1234));
-  const w = await openPage({ url: LIVE, fetch: f });
+  const img = fakeImages('load');
+  const w = await openPage({ url: LIVE, fetch: f, proxyUrl: PROXY, img });
   await wait(50);
   const box = w.document.getElementById('views');
   assert.equal(f.calls.length, 1);
-  assert.equal(f.calls[0].url, BADGE);
+  assert.equal(f.calls[0].url, PROXY);
   assert.equal(f.calls[0].init.cache, 'no-store');
+  assert.equal(img.requests.length, 0);
   assert.equal(box.hidden, false);
   assert.ok(!box.classList.contains('is-pending'));
   assert.ok(box.classList.contains('is-blinking'));
@@ -199,16 +247,16 @@ test('view counter: requests the badge once and shows the parsed count', async (
   assert.equal(box.getAttribute('aria-label'), '1,234 page views');
 });
 
-test('view counter: reads the count from aria-label when the badge has no number text', async () => {
+test('view counter (proxy): reads the count from aria-label when the badge has no number text', async () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" aria-label="visitors: 57"><title>visitors: 57</title><path d="M0 0"/></svg>';
-  const w = await openPage({ url: LIVE, fetch: stubFetch(svg) });
+  const w = await openPage({ url: LIVE, fetch: stubFetch(svg), proxyUrl: PROXY });
   await wait(50);
   assert.equal(w.document.getElementById('views-count').textContent, '57');
 });
 
-test('view counter: stays hidden when the request fails or the badge has no number', async () => {
+test('view counter (proxy): stays hidden when the request fails or the badge has no number', async () => {
   for (const f of [stubFetch('', false), stubFetch('<svg xmlns="http://www.w3.org/2000/svg"><text>oops</text></svg>')]) {
-    const w = await openPage({ url: LIVE, fetch: f });
+    const w = await openPage({ url: LIVE, fetch: f, proxyUrl: PROXY });
     await wait(50);
     assert.equal(w.document.getElementById('views').hidden, true);
     assert.equal(w.document.getElementById('views-count').textContent, '');
@@ -217,11 +265,15 @@ test('view counter: stays hidden when the request fails or the badge has no numb
 
 test('view counter: does nothing on forks, previews and local files', async () => {
   for (const url of ['https://someone.github.io/advising-ublock/', 'https://rafee-m.github.io/other-repo/', 'http://localhost:8000/']) {
-    const f = stubFetch(shieldsBadge(1));
-    const w = await openPage({ url, fetch: f });
-    await wait(50);
-    assert.equal(f.calls.length, 0, url);
-    assert.equal(w.document.getElementById('views').hidden, true, url);
+    for (const proxyUrl of [undefined, PROXY]) {
+      const f = stubFetch(shieldsBadge(1));
+      const img = fakeImages('load');
+      const w = await openPage({ url, fetch: f, img, proxyUrl });
+      await wait(50);
+      assert.equal(f.calls.length, 0, url);
+      assert.equal(img.requests.length, 0, url);
+      assert.equal(w.document.getElementById('views').hidden, true, url);
+    }
   }
 });
 

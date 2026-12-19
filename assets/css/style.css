@@ -313,8 +313,7 @@ main {
 }
 
 .howto summary,
-.subscribe summary,
-.about summary {
+.subscribe summary {
   cursor: pointer;
   font-weight: 600;
 }
@@ -802,40 +801,115 @@ main {
   margin: 0.9rem 0 0.5rem;
 }
 
-/* ---------- FAQ and about ---------- */
+/* ---------- FAQ page ---------- */
 
-.about {
-  background: var(--surface);
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 2rem;
+  font-weight: 600;
+}
+
+.page h1 {
+  font-size: var(--step2);
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+}
+
+.faq-list details {
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0;
+}
+
+.faq-list details:first-child {
   border-top: 1px solid var(--line);
 }
 
-.about > section {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 2.5rem 1.25rem 0;
+.faq-list summary {
+  cursor: pointer;
+  font-weight: 600;
 }
 
-.about > section:last-child {
-  padding-bottom: 3rem;
-}
-
-.about h2 {
-  font-size: var(--step1);
-  margin-bottom: 1rem;
-}
-
-.about details {
-  border-bottom: 1px solid var(--line);
-  padding: 0.85rem 0;
-}
-
-.about details p {
+.faq-list details p {
   margin: 0.6rem 0 0.1rem;
+  color: var(--muted);
+  max-width: 40rem;
+}
+
+.faq-about {
+  margin-top: 3rem;
+}
+
+.faq-about h2 {
+  font-size: var(--step1);
+  margin-bottom: 0.75rem;
+}
+
+.faq-about p {
+  color: var(--muted);
+  max-width: 40rem;
+}
+
+/* ---------- footer and FAQ side tab ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 1.25rem 1.5rem;
+  text-align: center;
+  font-size: var(--step-1);
   color: var(--muted);
 }
 
-.about > section p {
-  max-width: 40rem;
+.site-footer p {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+/* A tab pinned to the right edge of the screen that opens the FAQ page. */
+.faq-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  writing-mode: vertical-rl;
+  padding: 1rem 0.6rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  border-radius: var(--radius-m) 0 0 var(--radius-m);
+  box-shadow: 0 6px 18px -8px rgb(24 33 58 / 0.5);
+  transition: padding 150ms ease-out, filter 150ms;
+}
+
+.faq-tab:hover,
+.faq-tab:focus-visible {
+  padding-right: 0.95rem;
+  filter: brightness(1.08);
+}
+
+.faq-tab:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: -5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-tab {
+    transition: none;
+  }
+}
+
+@media print {
+  .faq-tab {
+    display: none;
+  }
 }
 
 /* ---------- small screens ---------- */
@@ -892,5 +966,25 @@ main {
 
   .sugg-title {
     display: none;
+  }
+
+  .faq-tab {
+    top: auto;
+    bottom: 1rem;
+    right: 1rem;
+    transform: none;
+    writing-mode: horizontal-tb;
+    padding: 0.6rem 1.1rem;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+  }
+
+  .faq-tab:hover,
+  .faq-tab:focus-visible {
+    padding-right: 1.1rem;
+  }
+
+  .site-footer {
+    padding-bottom: 4.5rem;
   }
 }

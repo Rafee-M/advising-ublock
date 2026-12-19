@@ -132,3 +132,26 @@ test('a file without a course list shows a clear error', async () => {
   assert.equal(error.hidden, false);
   assert.match(error.textContent, /No course list was found/);
 });
+
+test('main page links to the FAQ page and keeps only a short about line', async () => {
+  const w = await openPage();
+  const doc = w.document;
+  assert.equal(doc.querySelector('a.faq-tab').getAttribute('href'), 'faq.html');
+  assert.equal(doc.querySelectorAll('footer details').length, 0);
+  assert.match(doc.querySelector('.site-footer').textContent, /independent student project/i);
+});
+
+test('FAQ page: questions, back link and footer repo link', async () => {
+  const dom = await JSDOM.fromFile(path.join(root, 'faq.html'), {
+    url: 'https://someone.github.io/advising-ublock/faq.html',
+    runScripts: 'dangerously',
+    resources: new LocalLoader(),
+    pretendToBeVisual: true,
+  });
+  await new Promise((resolve) => dom.window.addEventListener('load', resolve));
+  const doc = dom.window.document;
+  assert.equal(doc.querySelectorAll('.faq-list details').length, 8);
+  assert.equal(doc.querySelector('a.back').getAttribute('href'), './');
+  assert.equal(doc.getElementById('repo-link').href, 'https://github.com/someone/advising-ublock');
+  assert.match(doc.querySelector('.site-footer').textContent, /independent student project/i);
+});

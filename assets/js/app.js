@@ -468,19 +468,6 @@
     link.hidden = false;
   }
 
-  /* ---------- repo link ---------- */
-
-  function repoUrl() {
-    const host = location.hostname;
-    if (host.endsWith('.github.io')) {
-      const owner = host.slice(0, -'.github.io'.length);
-      const repo = location.pathname.split('/').filter(Boolean)[0];
-      if (owner && repo) return 'https://github.com/' + owner + '/' + repo;
-    }
-    const fallback = window.ADVISING_UBLOCK_CONFIG && window.ADVISING_UBLOCK_CONFIG.fallbackRepo;
-    return fallback ? 'https://github.com/' + fallback : null;
-  }
-
   /* ---------- wiring ---------- */
 
   function init() {
@@ -519,12 +506,6 @@
     $('download-btn').addEventListener('click', downloadFilters);
     $('list-url').addEventListener('input', updateSubscribe);
     $('subscribe-host-note').hidden = location.hostname.endsWith('.github.io');
-
-    const url = repoUrl();
-    if (url) {
-      $('repo-link').href = url;
-      $('repo-link-wrap').hidden = false;
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

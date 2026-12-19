@@ -77,9 +77,6 @@ The site is plain files with relative paths, so it works from any folder.
    `main`, folder `/ (root)`, and save.
 3. The site appears at `https://<owner>.github.io/advising-ublock/`.
 
-GitHub Pages on a private repository needs a paid GitHub plan. On a free plan
-the repository has to be public.
-
 `.nojekyll` is included so GitHub serves the files as they are.
 
 ## Development
